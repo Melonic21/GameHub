@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ваши игры и история заказов">
+  <title>Личный кабинет — GameHub</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="logo" href="index.html">
+        <img src="images/logo.svg" alt="Логотип GameHub" width="36" height="36">
+        <span>GameHub</span>
+      </a>
+      <nav aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="catalog.html">Каталог</a></li>
+          <li><a href="reviews.html">Отзывы</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+          <li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li>
+          <li><a href="account.html" id="account-link" aria-current="page">Войти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Личный кабинет</h1>
+
+    <section class="profile card" aria-labelledby="profile-title">
+      <img class="avatar" src="images/user_avatar.jpg" alt="Аватар пользователя" width="64" height="64">
+      <div class="profile-text">
+        <h2 id="profile-title">Профиль</h2>
+        <p id="profile-name"></p>
+        <p class="muted" id="profile-email"></p>
+      </div>
+      <button class="btn btn-secondary" id="logout-btn" type="button">Выйти</button>
+    </section>
+
+    <section class="account-section" aria-labelledby="library-title">
+      <h2 id="library-title">Ваши игры</h2>
+      <div class="game-grid" id="library"></div>
+    </section>
+
+    <section class="account-section" aria-labelledby="orders-title">
+      <h2 id="orders-title">История заказов</h2>
+      <ol class="orders" id="orders"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© GameHub 2026. Все права защищены.</p>
+  </footer>
+
+  <script type="module" src="js/account.js"></script>
+</body>
+</html>

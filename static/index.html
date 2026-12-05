@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Лицензионные ключи для PC, PS4 и PS5 по низким ценам">
+  <title>GameHub — магазин видеоигр</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="logo" href="index.html">
+        <img src="images/logo.svg" alt="Логотип GameHub" width="36" height="36">
+        <span>GameHub</span>
+      </a>
+      <nav aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html" aria-current="page">Главная</a></li>
+          <li><a href="catalog.html">Каталог</a></li>
+          <li><a href="reviews.html">Отзывы</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+          <li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li>
+          <li><a href="login.html" id="account-link">Войти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero card">
+      <h1>GameHub — магазин видеоигр</h1>
+      <p>Лицензионные ключи для PC, PS4 и PS5. Новинки и проверенные хиты по низким ценам.</p>
+      <a class="btn" href="catalog.html">Перейти в каталог</a>
+    </section>
+
+    <section aria-labelledby="popular-title">
+      <h2 id="popular-title">Популярные игры</h2>
+      <div class="game-grid" id="popular-games"></div>
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <h2 id="features-title" class="visually-hidden">Преимущества магазина</h2>
+      <article class="card">
+        <h3>Низкие цены</h3>
+        <p>Хиты от 699 ₽ — без скрытых платежей.</p>
+      </article>
+      <article class="card">
+        <h3>Своя библиотека</h3>
+        <p>Купленные игры сохраняются в личном кабинете.</p>
+      </article>
+      <article class="card">
+        <h3>Поддержка 24/7</h3>
+        <p>Отвечаем на вопросы в любое время суток.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© GameHub 2026. Все права защищены.</p>
+  </footer>
+
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>

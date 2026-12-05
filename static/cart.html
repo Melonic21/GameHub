@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Выбранные игры и итоговая сумма заказа">
+  <title>Корзина — GameHub</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="logo" href="index.html">
+        <img src="images/logo.svg" alt="Логотип GameHub" width="36" height="36">
+        <span>GameHub</span>
+      </a>
+      <nav aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="catalog.html">Каталог</a></li>
+          <li><a href="reviews.html">Отзывы</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+          <li><a href="cart.html" aria-current="page">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li>
+          <li><a href="login.html" id="account-link">Войти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Корзина</h1>
+
+    <p class="empty" id="cart-empty" hidden>Корзина пуста. <a href="catalog.html">Выберите игру в каталоге</a></p>
+
+    <div id="cart-content">
+      <ul class="cart-list" id="cart-list"></ul>
+
+      <section class="cart-summary card" aria-labelledby="summary-title">
+        <h2 id="summary-title">Итого</h2>
+        <div>
+          <p class="price price-large" id="cart-total">0 ₽</p>
+          <p class="price-usd" id="cart-total-usd"></p>
+        </div>
+        <button class="btn" id="checkout-btn" type="button">Оформить заказ</button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© GameHub 2026. Все права защищены.</p>
+  </footer>
+
+  <script type="module" src="js/cart.js"></script>
+</body>
+</html>

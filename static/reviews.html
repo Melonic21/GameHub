@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Отзывы покупателей магазина GameHub">
+  <title>Отзывы — GameHub</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="logo" href="index.html">
+        <img src="images/logo.svg" alt="Логотип GameHub" width="36" height="36">
+        <span>GameHub</span>
+      </a>
+      <nav aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="catalog.html">Каталог</a></li>
+          <li><a href="reviews.html" aria-current="page">Отзывы</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+          <li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li>
+          <li><a href="login.html" id="account-link">Войти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Отзывы</h1>
+
+    <div class="two-col">
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">Отзывы покупателей</h2>
+        <div class="reviews-list" id="reviews-list"></div>
+      </section>
+
+      <section class="card" aria-labelledby="form-title">
+        <h2 id="form-title">Оставить отзыв</h2>
+        <form id="review-form">
+          <div class="form-field">
+            <label for="review-author">Ваше имя</label>
+            <input type="text" id="review-author" name="author" maxlength="50" placeholder="Как вас представить" required>
+          </div>
+          <div class="form-field">
+            <label for="review-rating">Оценка</label>
+            <select id="review-rating" name="rating">
+              <option value="5">5 — отлично</option>
+              <option value="4">4 — хорошо</option>
+              <option value="3">3 — нормально</option>
+              <option value="2">2 — плохо</option>
+              <option value="1">1 — ужасно</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="review-text">Текст отзыва</label>
+            <textarea id="review-text" name="text" rows="5" minlength="10" maxlength="1000" placeholder="Поделитесь впечатлениями о покупке" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-block">Опубликовать отзыв</button>
+          <p class="form-message" id="review-message" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© GameHub 2026. Все права защищены.</p>
+  </footer>
+
+  <script type="module" src="js/reviews.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Полный каталог игр с фильтрами по жанру и платформе">
+  <title>Каталог игр — GameHub</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <a class="logo" href="index.html">
+        <img src="images/logo.svg" alt="Логотип GameHub" width="36" height="36">
+        <span>GameHub</span>
+      </a>
+      <nav aria-label="Основное меню">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="catalog.html" aria-current="page">Каталог</a></li>
+          <li><a href="reviews.html">Отзывы</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+          <li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li>
+          <li><a href="login.html" id="account-link">Войти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Каталог игр</h1>
+
+    <div class="catalog">
+      <aside class="filters card" aria-labelledby="filters-title">
+        <h2 id="filters-title">Фильтры</h2>
+        <form id="filters-form">
+          <div class="form-field">
+            <label for="search">Поиск по названию</label>
+            <input type="search" id="search" name="search" placeholder="Например, Witcher" autocomplete="off">
+          </div>
+
+          <div class="form-field">
+            <label for="sort">Сортировка</label>
+            <select id="sort" name="sort">
+              <option value="default">По умолчанию</option>
+              <option value="popular-desc">Сначала популярные</option>
+              <option value="price-asc">Сначала дешёвые</option>
+              <option value="price-desc">Сначала дорогие</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="platform">Платформа</label>
+            <select id="platform" name="platform">
+              <option value="all">Все платформы</option>
+              <option value="pc">PC</option>
+              <option value="ps4">PS4</option>
+              <option value="ps5">PS5</option>
+            </select>
+          </div>
+
+          <fieldset class="chips">
+            <legend>Жанры</legend>
+            <div class="chips-list">
+            <label class="chip"><input type="checkbox" name="genre" value="rpg"><span>RPG</span></label>
+            <label class="chip"><input type="checkbox" name="genre" value="horror"><span>Хоррор</span></label>
+            <label class="chip"><input type="checkbox" name="genre" value="action"><span>Экшен</span></label>
+            <label class="chip"><input type="checkbox" name="genre" value="jrpg"><span>JRPG</span></label>
+            <label class="chip"><input type="checkbox" name="genre" value="survival"><span>Выживание</span></label>
+            <label class="chip"><input type="checkbox" name="genre" value="adventures"><span>Приключения</span></label>
+            <label class="chip"><input type="checkbox" name="genre" value="shooter"><span>Шутер</span></label>
+            <label class="chip"><input type="checkbox" name="genre" value="stealth"><span>Стелс</span></label>
+            </div>
+          </fieldset>
+
+          <button type="reset" class="btn btn-secondary btn-block">Сбросить фильтры</button>
+        </form>
+      </aside>
+
+      <section class="catalog-results" aria-labelledby="results-title">
+        <h2 id="results-title" class="visually-hidden">Список игр</h2>
+        <p class="results-count" id="results-count" aria-live="polite"></p>
+        <div class="game-grid" id="games-container"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© GameHub 2026. Все права защищены.</p>
+  </footer>
+
+  <script type="module" src="js/catalog.js"></script>
+</body>
+</html>
