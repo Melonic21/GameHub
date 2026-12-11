@@ -1,7 +1,8 @@
 import {
-    api, el, formatPrice, formatUsd, gameImage, getCart, getCurrentUser, getUsdRate,
-    MAX_QUANTITY, PLATFORMS, saveCart, toast,
+    api, clearCart, el, formatPrice, formatUsd, gameImage, getCart, getUsdRate,
+    MAX_QUANTITY, onCartChange, PLATFORMS, saveCart, toast,
 } from './common.js';
+import { orderTotal } from './cart-utils.js';
 
 const content = document.getElementById('cart-content');
 const emptyNote = document.getElementById('cart-empty');
@@ -12,12 +13,21 @@ const checkoutButton = document.getElementById('checkout-btn');
 
 let games = new Map();
 let usdRate = null;
+let submitting = false;
+
+// Корзину могли изменить в другой вкладке, поэтому всегда читаем её заново
+// и пропускаем игры, которых уже нет в каталоге
+function currentCart() {
+    return getCart().filter((item) => games.has(item.id));
+}
 
 function changeQuantity(id, delta) {
     const cart = getCart();
     const item = cart.find((entry) => entry.id === id);
-    item.quantity = Math.min(Math.max(item.quantity + delta, 1), MAX_QUANTITY);
-    saveCart(cart);
+    if (item) {
+        item.quantity = Math.min(Math.max(item.quantity + delta, 1), MAX_QUANTITY);
+        saveCart(cart);
+    }
     render();
 }
 
@@ -52,51 +62,63 @@ function createItem(item) {
 }
 
 function render() {
-    const cart = getCart();
+    const cart = currentCart();
     content.hidden = cart.length === 0;
     emptyNote.hidden = cart.length !== 0;
 
-    const total = cart.reduce((sum, item) => sum + games.get(item.id).price * item.quantity, 0);
+    const result = orderTotal(cart.map((item) => ({ gameId: item.id, quantity: item.quantity })), [...games.values()]);
     list.replaceChildren(...cart.map(createItem));
-    totalText.textContent = formatPrice(total);
-    totalUsd.textContent = usdRate ? formatUsd(total, usdRate) : '';
+    totalText.textContent = result.ok ? formatPrice(result.total) : '—';
+    totalUsd.textContent = result.ok && usdRate ? formatUsd(result.total, usdRate) : '';
 }
 
 async function checkout() {
-    const cart = getCart();
-    if (cart.length === 0) return;
-
-    if (!(await getCurrentUser())) {
-        toast('Войдите в аккаунт, чтобы оформить заказ');
-        setTimeout(() => { location.href = 'login.html?next=cart.html'; }, 1200);
+    if (submitting) return; // второй клик, пока первый запрос не закончился
+    const cart = currentCart();
+    if (cart.length === 0) {
+        toast('Корзина пуста. Добавьте игры из каталога');
         return;
     }
 
+    submitting = true;
     checkoutButton.disabled = true;
+    let leaving = false;
     try {
-        await api('/api/orders', { body: { items: cart.map((item) => ({ game_id: item.id, quantity: item.quantity })) } });
-        saveCart([]);
-        location.href = 'account.html?ordered=1';
+        const order = await api('/api/orders', {
+            body: { items: cart.map((item) => ({ game_id: item.id, quantity: item.quantity })) },
+        });
+        // Сумма заказа — та, что посчитал сервер
+        sessionStorage.setItem('gamehub_last_order', JSON.stringify(order));
+        clearCart();
+        leaving = true;
+        location.href = 'account.html';
     } catch (error) {
-        toast(error.message);
-        checkoutButton.disabled = false;
+        if (error.status === 401) {
+            // На страницу входа отправляем только тогда, когда сервер сказал «не вошли»
+            toast('Войдите в аккаунт, чтобы оформить заказ');
+            leaving = true;
+            setTimeout(() => { location.href = 'login.html?next=cart.html'; }, 1200);
+        } else {
+            toast(error.message);
+        }
+    } finally {
+        if (!leaving) {
+            submitting = false;
+            checkoutButton.disabled = false;
+        }
     }
 }
 
 checkoutButton.addEventListener('click', checkout);
+onCartChange(render);
 
 try {
     games = new Map((await api('/api/games')).map((game) => [game.id, game]));
-    // Убираем из корзины игры, которых больше нет в каталоге
-    const cart = getCart();
-    const actual = cart.filter((item) => games.has(item.id));
-    if (actual.length !== cart.length) saveCart(actual);
-
     render();
     usdRate = await getUsdRate();
     render();
 } catch (error) {
     emptyNote.hidden = false;
-    emptyNote.textContent = error.message;
+    emptyNote.textContent = `Не удалось загрузить корзину. ${error.message}`;
     content.hidden = true;
 }

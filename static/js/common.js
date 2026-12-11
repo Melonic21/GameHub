@@ -1,4 +1,5 @@
 // Общие функции для всех страниц: запросы к API, корзина, карточки игр, меню.
+import { mergeCart } from './cart-utils.js';
 
 export const GENRES = {
     rpg: 'RPG',
@@ -14,9 +15,18 @@ export const GENRES = {
 export const PLATFORMS = { pc: 'PC', ps4: 'PS4', ps5: 'PS5' };
 
 const CART_KEY = 'gamehub_cart';
-const MAX_QUANTITY = 10;
+export const MAX_QUANTITY = 10; // то же число, что MAX_QUANTITY в main.py
 
 // ---------- Запросы к серверу ----------
+
+// status = 0 означает, что до сервера достучаться не удалось
+export class ApiError extends Error {
+    constructor(message, status = 0, field = null) {
+        super(message);
+        this.status = status;
+        this.field = field;
+    }
+}
 
 export async function api(path, options = {}) {
     const init = { credentials: 'same-origin', ...options };
@@ -30,7 +40,7 @@ export async function api(path, options = {}) {
     try {
         response = await fetch(path, init);
     } catch {
-        throw new Error('Нет связи с сервером. Проверьте, что он запущен.');
+        throw new ApiError('Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.');
     }
 
     let data = null;
@@ -40,16 +50,18 @@ export async function api(path, options = {}) {
         // Ответ без тела — это нормально, data останется null
     }
     if (!response.ok) {
-        throw new Error(data?.detail || `Ошибка сервера (${response.status})`);
+        throw new ApiError(data?.detail || `Ошибка сервера (${response.status})`, response.status, data?.field ?? null);
     }
     return data;
 }
 
+// Возвращает null, только если сервер ответил «не вошли» (401). Обрыв связи — это ошибка.
 export async function getCurrentUser() {
     try {
         return await api('/api/me');
-    } catch {
-        return null;
+    } catch (error) {
+        if (error.status === 401) return null;
+        throw error;
     }
 }
 
@@ -93,6 +105,13 @@ export function formatUsd(rub, rate) {
     return `≈ ${(rub * rate).toFixed(2)} $`;
 }
 
+// SQLite хранит время в UTC в виде «2026-11-13 10:00:00»
+export function formatDate(value) {
+    return new Date(value.replace(' ', 'T') + 'Z').toLocaleDateString('ru-RU', {
+        day: 'numeric', month: 'long', year: 'numeric',
+    });
+}
+
 export function toast(message) {
     let box = document.getElementById('toast');
     if (!box) {
@@ -109,6 +128,12 @@ export function showMessage(node, text, type = 'error') {
     node.textContent = text;
     node.classList.toggle('is-error', type === 'error');
     node.classList.toggle('is-success', type === 'success');
+}
+
+// Если сервер назвал поле с ошибкой, ставим на него курсор
+export function focusField(form, name) {
+    const field = name ? form.elements[name] : null;
+    if (field && typeof field.focus === 'function') field.focus();
 }
 
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
@@ -132,8 +157,10 @@ export function gameImage(imageFile, title) {
 
 export function getCart() {
     try {
-        const cart = JSON.parse(localStorage.getItem(CART_KEY));
-        return Array.isArray(cart) ? cart : [];
+        const stored = JSON.parse(localStorage.getItem(CART_KEY));
+        if (!Array.isArray(stored)) return [];
+        const valid = stored.filter((item) => Number.isInteger(item?.id) && Number.isInteger(item?.quantity));
+        return mergeCart(valid, MAX_QUANTITY);
     } catch {
         return [];
     }
@@ -144,15 +171,29 @@ export function saveCart(cart) {
     updateCartBadge();
 }
 
+export function clearCart() {
+    localStorage.removeItem(CART_KEY);
+    updateCartBadge();
+}
+
+// Возвращает false, если копий уже максимум и добавлять больше нельзя
 export function addToCart(gameId) {
     const cart = getCart();
     const item = cart.find((entry) => entry.id === gameId);
-    if (item) {
-        item.quantity = Math.min(item.quantity + 1, MAX_QUANTITY);
-    } else {
-        cart.push({ id: gameId, quantity: 1 });
-    }
+    if (item && item.quantity >= MAX_QUANTITY) return false;
+
+    if (item) item.quantity += 1;
+    else cart.push({ id: gameId, quantity: 1 });
     saveCart(cart);
+    return true;
+}
+
+export function addGameToCart(game) {
+    if (addToCart(game.id)) {
+        toast(`«${game.title}» добавлена в корзину`);
+    } else {
+        toast(`Больше ${MAX_QUANTITY} копий одной игры в корзину добавить нельзя`);
+    }
 }
 
 export function updateCartBadge() {
@@ -163,23 +204,18 @@ export function updateCartBadge() {
     badge.hidden = count === 0;
 }
 
-export { MAX_QUANTITY };
+// Корзина могла измениться в другой вкладке
+export function onCartChange(callback) {
+    window.addEventListener('storage', (event) => {
+        if (event.key === CART_KEY || event.key === null) callback();
+    });
+}
 
 // ---------- Карточка игры ----------
 
 export function createGameCard(game) {
     const href = `game.html?id=${game.id}`;
     const meta = [PLATFORMS[game.platform], ...game.genres.map((genre) => GENRES[genre] ?? genre)].join(' · ');
-
-    const addButton = el('button', {
-        class: 'btn btn-small',
-        type: 'button',
-        text: 'В корзину',
-        onclick: () => {
-            addToCart(game.id);
-            toast(`«${game.title}» добавлена в корзину`);
-        },
-    });
 
     return el('article', { class: 'game-card' },
         el('a', { class: 'game-card-image', href, tabindex: '-1', 'aria-hidden': 'true' },
@@ -189,19 +225,30 @@ export function createGameCard(game) {
             el('p', { class: 'game-meta', text: meta }),
             el('div', { class: 'game-card-footer' },
                 el('strong', { class: 'price', text: formatPrice(game.price) }),
-                addButton)));
+                el('button', {
+                    class: 'btn btn-small',
+                    type: 'button',
+                    text: 'В корзину',
+                    onclick: () => addGameToCart(game),
+                }))));
 }
 
 // ---------- Меню: счётчик корзины и ссылка на аккаунт ----------
 
 async function initNav() {
     updateCartBadge();
+    onCartChange(updateCartBadge);
+
     const link = document.getElementById('account-link');
     if (!link) return;
-    const user = await getCurrentUser();
-    if (user) {
-        link.textContent = user.username;
-        link.href = 'account.html';
+    try {
+        const user = await getCurrentUser();
+        if (user) {
+            link.textContent = user.username;
+            link.href = 'account.html';
+        }
+    } catch {
+        // Сервер недоступен: в меню остаётся «Войти», страница сама покажет ошибку
     }
 }
 

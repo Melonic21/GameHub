@@ -38,7 +38,11 @@
         <p id="profile-name"></p>
         <p class="muted" id="profile-email"></p>
       </div>
-      <button class="btn btn-secondary" id="logout-btn" type="button">Выйти</button>
+      <div class="profile-actions">
+        <button class="btn btn-secondary" id="logout-btn" type="button">Выйти в этом браузере</button>
+        <button class="btn btn-secondary" id="logout-all-btn" type="button">Выйти на всех устройствах</button>
+      </div>
+      <p class="hint" id="logout-message" role="alert"></p>
     </section>
 
     <section class="account-section" aria-labelledby="library-title">
@@ -48,7 +52,29 @@
 
     <section class="account-section" aria-labelledby="orders-title">
       <h2 id="orders-title">История заказов</h2>
-      <ol class="orders" id="orders"></ol>
+      <div class="orders" id="orders"></div>
+    </section>
+
+    <section class="account-section" aria-labelledby="feedback-title">
+      <h2 id="feedback-title">Ваши обращения в поддержку</h2>
+      <div class="orders" id="feedback"></div>
+    </section>
+
+    <section class="account-section" aria-labelledby="password-title">
+      <h2 id="password-title">Смена пароля</h2>
+      <form class="card password-form" id="password-form">
+        <div class="form-field">
+          <label for="current-password">Текущий пароль</label>
+          <input type="password" id="current-password" name="current_password" maxlength="100" required autocomplete="current-password">
+        </div>
+        <div class="form-field">
+          <label for="new-password">Новый пароль</label>
+          <input type="password" id="new-password" name="new_password" minlength="6" maxlength="100" placeholder="От 6 до 100 символов" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn">Сменить пароль</button>
+        <p class="form-message" id="password-message" role="status"></p>
+        <p class="muted">После смены пароля старый перестанет работать, а на остальных устройствах будет выполнен выход.</p>
+      </form>
     </section>
   </main>
 

@@ -45,6 +45,7 @@
 
       <section class="card" aria-labelledby="feedback-title">
         <h2 id="feedback-title">Напишите нам</h2>
+        <p class="muted" id="feedback-hint"></p>
         <form id="feedback-form">
           <div class="form-field">
             <label for="feedback-name">Ваше имя</label>
@@ -52,7 +53,7 @@
           </div>
           <div class="form-field">
             <label for="feedback-email">Email для ответа</label>
-            <input type="email" id="feedback-email" name="email" placeholder="example@mail.ru" required autocomplete="email">
+            <input type="email" id="feedback-email" name="email" placeholder="example@mail.ru" maxlength="100" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required autocomplete="email">
           </div>
           <div class="form-field">
             <label for="feedback-text">Сообщение</label>

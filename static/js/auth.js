@@ -1,8 +1,8 @@
-import { api, getCurrentUser, showMessage } from './common.js';
+import { api, focusField, getCurrentUser, showMessage } from './common.js';
 
 // После входа возвращаем человека на страницу, с которой он пришёл (только на свои страницы)
 const nextParam = new URLSearchParams(location.search).get('next') ?? '';
-const nextPage = /^[a-z]+\.html$/.test(nextParam) ? nextParam : 'account.html';
+const nextPage = /^[a-z]+\.html(\?[\w=&]*)?$/.test(nextParam) ? nextParam : 'account.html';
 
 function bindForm(formId, endpoint, buildBody) {
     const form = document.getElementById(formId);
@@ -18,6 +18,7 @@ function bindForm(formId, endpoint, buildBody) {
             location.href = nextPage;
         } catch (error) {
             showMessage(message, error.message);
+            focusField(form, error.field);
             button.disabled = false;
         }
     });
@@ -34,4 +35,8 @@ bindForm('register-form', '/api/register', (data) => ({
     password: data.get('password'),
 }));
 
-if (await getCurrentUser()) location.replace(nextPage);
+try {
+    if (await getCurrentUser()) location.replace(nextPage);
+} catch {
+    // Сервер недоступен: формы всё равно показываются, ошибку человек увидит при отправке
+}

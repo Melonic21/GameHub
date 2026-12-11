@@ -53,6 +53,40 @@
         </div>
       </div>
     </article>
+
+    <section class="reviews-section" id="reviews-section" aria-labelledby="reviews-title" hidden>
+      <h2 id="reviews-title">Отзывы об игре</h2>
+      <div class="two-col">
+        <div>
+          <p class="muted" id="reviews-summary" aria-live="polite"></p>
+          <div class="reviews-list" id="reviews-list"></div>
+          <button class="btn btn-secondary reviews-more" id="reviews-more" type="button" hidden>Показать ещё</button>
+        </div>
+
+        <div class="card">
+          <h3>Ваш отзыв</h3>
+          <p class="muted" id="review-note"></p>
+          <form id="review-form" hidden>
+            <div class="form-field">
+              <label for="review-rating">Оценка</label>
+              <select id="review-rating" name="rating">
+                <option value="5">5 — отлично</option>
+                <option value="4">4 — хорошо</option>
+                <option value="3">3 — нормально</option>
+                <option value="2">2 — плохо</option>
+                <option value="1">1 — ужасно</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="review-text">Текст отзыва</label>
+              <textarea id="review-text" name="text" rows="5" minlength="10" maxlength="1000" placeholder="Поделитесь впечатлениями об игре" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-block">Опубликовать отзыв</button>
+            <p class="form-message" id="review-message" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

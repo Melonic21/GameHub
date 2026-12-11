@@ -30,39 +30,14 @@
 
   <main class="container">
     <h1>Отзывы</h1>
+    <p class="muted">Отзыв можно оставить на странице игры, которую вы купили. <a href="catalog.html">Перейти в каталог</a></p>
 
-    <div class="two-col">
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Отзывы покупателей</h2>
-        <div class="reviews-list" id="reviews-list"></div>
-      </section>
-
-      <section class="card" aria-labelledby="form-title">
-        <h2 id="form-title">Оставить отзыв</h2>
-        <form id="review-form">
-          <div class="form-field">
-            <label for="review-author">Ваше имя</label>
-            <input type="text" id="review-author" name="author" maxlength="50" placeholder="Как вас представить" required>
-          </div>
-          <div class="form-field">
-            <label for="review-rating">Оценка</label>
-            <select id="review-rating" name="rating">
-              <option value="5">5 — отлично</option>
-              <option value="4">4 — хорошо</option>
-              <option value="3">3 — нормально</option>
-              <option value="2">2 — плохо</option>
-              <option value="1">1 — ужасно</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="review-text">Текст отзыва</label>
-            <textarea id="review-text" name="text" rows="5" minlength="10" maxlength="1000" placeholder="Поделитесь впечатлениями о покупке" required></textarea>
-          </div>
-          <button type="submit" class="btn btn-block">Опубликовать отзыв</button>
-          <p class="form-message" id="review-message" role="status"></p>
-        </form>
-      </section>
-    </div>
+    <section aria-labelledby="list-title">
+      <h2 id="list-title" class="visually-hidden">Отзывы покупателей</h2>
+      <p class="muted" id="reviews-summary" aria-live="polite"></p>
+      <div class="reviews-list" id="reviews-list"></div>
+      <button class="btn btn-secondary reviews-more" id="reviews-more" type="button" hidden>Показать ещё</button>
+    </section>
   </main>
 
   <footer class="site-footer">
